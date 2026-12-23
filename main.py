@@ -169,3 +169,16 @@ def patch_student(student_id: int, student: StudentUpdate):
         "message": "Student details updated successfully"
     }
 
+
+@app.delete("/students/{student_id}")
+def delete_student(student_id: int):
+    connection = get_db_connection()
+    cursor = connection.cursor()
+    query = "DELETE FROM students WHERE id = %s"
+
+    cursor.execute(query, (student_id,))
+    connection.commit()
+    deleted_rows = cursor.rowcount
+    return {
+        "message": "Student deleted successfully"
+    }
