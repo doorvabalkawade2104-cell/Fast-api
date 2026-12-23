@@ -8,6 +8,11 @@ class Student(BaseModel):
     email:str
     course:str
 
+class StudentUpdate(BaseModel):
+    name: str | None = None
+    email: str | None = None
+    course: str | None = None
+
 @app.get("/")
 def home():
     return {"message": "Welcome to FastAPI"}
@@ -121,4 +126,46 @@ def update_student(student_id: int, student: Student):
         "message": "Student updated successfully"
     }
 
+@app.patch("/students/{student_id}")
+def patch_student(student_id: int, student: StudentUpdate):
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT * FROM students WHERE id = %s",
+        (student_id,)
+    )
+
+    existing_student = cursor.fetchone()
+
+    if existing_student is None:
+        cursor.close()
+        connection.close()
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+    if student.name is not None:
+        cursor.execute(
+            "UPDATE students SET name = %s WHERE id = %s",
+            (student.name, student_id)
+        )
+
+    if student.email is not None:
+        cursor.execute(
+            "UPDATE students SET email = %s WHERE id = %s",
+            (student.email, student_id)
+        )
+
+    if student.course is not None:
+        cursor.execute(
+            "UPDATE students SET course = %s WHERE id = %s",
+            (student.course, student_id)
+        )
+    connection.commit()
+    cursor.close()
+    connection.close()
+    return {
+        "message": "Student details updated successfully"
+    }
 
